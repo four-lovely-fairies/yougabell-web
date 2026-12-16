@@ -7,6 +7,7 @@ export type WebToNativeMessage =
   | { type: "WEB_READY" }
   | { type: "REQUEST_NATIVE_GOOGLE_SIGN_IN" }
   | { type: "REQUEST_NATIVE_APPLE_SIGN_IN" }
+  | { type: "REQUEST_NATIVE_KAKAO_SIGN_IN" }
   | { type: "ONBOARDING_COMPLETE"; payload: { userId: string } }
   | { type: "REQUEST_PUSH_PERMISSION" }
   | { type: "REQUEST_PUSH_PERMISSION_STATUS" }
@@ -24,6 +25,8 @@ export type NativeToWebMessage =
   | { type: "NATIVE_GOOGLE_SIGN_IN_ERROR"; payload: { message: string } }
   | { type: "NATIVE_APPLE_SIGN_IN_CANCELLED" }
   | { type: "NATIVE_APPLE_SIGN_IN_ERROR"; payload: { message: string } }
+  | { type: "NATIVE_KAKAO_SIGN_IN_CANCELLED" }
+  | { type: "NATIVE_KAKAO_SIGN_IN_ERROR"; payload: { message: string } }
   | {
       type: "NATIVE_PUSH_PERMISSION_RESULT";
       payload: { permission: "granted" | "denied" };
@@ -71,6 +74,7 @@ export function parseNativeMessage(
     case "SUPABASE_SESSION_CLEARED":
     case "NATIVE_GOOGLE_SIGN_IN_CANCELLED":
     case "NATIVE_APPLE_SIGN_IN_CANCELLED":
+    case "NATIVE_KAKAO_SIGN_IN_CANCELLED":
       return candidate as NativeToWebMessage;
     case "SUPABASE_SESSION_SYNC":
       if (
@@ -84,6 +88,7 @@ export function parseNativeMessage(
       return null;
     case "NATIVE_GOOGLE_SIGN_IN_ERROR":
     case "NATIVE_APPLE_SIGN_IN_ERROR":
+    case "NATIVE_KAKAO_SIGN_IN_ERROR":
       if (
         candidate.payload &&
         typeof candidate.payload === "object" &&

@@ -11,7 +11,7 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
-import { AppleIcon, GoogleIcon } from "@/components/icons";
+import { AppleIcon, GoogleIcon, KakaoIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { useOnboardingDraft } from "@/hooks/use-onboarding-draft";
 import { buildOAuthRedirectTo, getOAuthErrorMessage } from "@/lib/auth-oauth";
@@ -29,7 +29,7 @@ import {
 } from "@/lib/native-bridge";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 
-type OAuthProvider = "google" | "apple";
+type OAuthProvider = "google" | "apple" | "kakao";
 
 const subscribeNoop = () => () => {};
 
@@ -119,7 +119,8 @@ export default function IntroPage() {
 
       if (
         message.type === "NATIVE_GOOGLE_SIGN_IN_ERROR" ||
-        message.type === "NATIVE_APPLE_SIGN_IN_ERROR"
+        message.type === "NATIVE_APPLE_SIGN_IN_ERROR" ||
+        message.type === "NATIVE_KAKAO_SIGN_IN_ERROR"
       ) {
         setOauthRequestError(message.payload.message);
         setPendingProvider(null);
@@ -127,7 +128,8 @@ export default function IntroPage() {
 
       if (
         message.type === "NATIVE_GOOGLE_SIGN_IN_CANCELLED" ||
-        message.type === "NATIVE_APPLE_SIGN_IN_CANCELLED"
+        message.type === "NATIVE_APPLE_SIGN_IN_CANCELLED" ||
+        message.type === "NATIVE_KAKAO_SIGN_IN_CANCELLED"
       ) {
         setPendingProvider(null);
       }
@@ -150,19 +152,16 @@ export default function IntroPage() {
   async function handleOAuthSignIn(provider: OAuthProvider) {
     setOauthRequestError(null);
     setPendingProvider(provider);
-    track({
-      type:
-        provider === "google"
-          ? "onboarding_google_sign_in_click"
-          : "onboarding_apple_sign_in_click",
-    });
+    track({ type: `onboarding_${provider}_sign_in_click` });
 
     if (isNativeWebView()) {
       notifyMobile({
         type:
           provider === "google"
             ? "REQUEST_NATIVE_GOOGLE_SIGN_IN"
-            : "REQUEST_NATIVE_APPLE_SIGN_IN",
+            : provider === "apple"
+              ? "REQUEST_NATIVE_APPLE_SIGN_IN"
+              : "REQUEST_NATIVE_KAKAO_SIGN_IN",
       });
       return;
     }
@@ -171,6 +170,10 @@ export default function IntroPage() {
     const { error } = await supabase.auth.signInWithOAuth({
       provider,
       options: {
+        // 카카오는 이메일(account_email) 권한이 없는 앱이라 기본 요청 범위를 쓰면 KOE205로 실패한다.
+        ...(provider === "kakao"
+          ? { scopes: "profile_nickname profile_image" }
+          : {}),
         redirectTo: buildOAuthRedirectTo(
           window.location.origin,
           "/onboarding/parent",
@@ -262,6 +265,18 @@ export default function IntroPage() {
             {authError}
           </p>
         ) : null}
+        <button
+          type="button"
+          disabled={pendingProvider !== null}
+          onClick={() => void handleOAuthSignIn("kakao")}
+          className="flex h-[52px] w-full items-center justify-between rounded-[12px] bg-[#FEE500] px-4 text-gray-800 disabled:opacity-60"
+        >
+          <KakaoIcon size={24} />
+          <span className="text-base font-medium leading-[1.4]">
+            {pendingProvider === "kakao" ? "연결 중..." : "카카오로 계속하기"}
+          </span>
+          <span aria-hidden className="size-6" />
+        </button>
         <button
           type="button"
           disabled={pendingProvider !== null}
