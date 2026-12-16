@@ -120,6 +120,17 @@ export function AppleIcon(props: IconProps) {
   );
 }
 
+export function KakaoIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path
+        d="M12 3C6.477 3 2 6.58 2 10.997c0 2.85 1.86 5.35 4.66 6.77l-.95 3.48a.4.4 0 00.61.44l4.1-2.72c.52.06 1.050.09 1.58.09 5.523 0 10-3.58 10-7.997S17.523 3 12 3z"
+        fill="currentColor"
+      />
+    </svg>
+  );
+}
+
 export function GoogleIcon(props: IconProps) {
   return (
     <svg {...base(props)}>

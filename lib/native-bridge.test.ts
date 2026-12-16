@@ -63,6 +63,25 @@ void describe("native bridge parser", () => {
     );
   });
 
+  void it("accepts a native kakao error payload", () => {
+    assert.deepEqual(
+      parseNativeMessage({
+        type: "NATIVE_KAKAO_SIGN_IN_ERROR",
+        payload: { message: "로그인 실패" },
+      }),
+      {
+        type: "NATIVE_KAKAO_SIGN_IN_ERROR",
+        payload: { message: "로그인 실패" },
+      },
+    );
+  });
+
+  void it("accepts a native kakao cancel message", () => {
+    assert.deepEqual(parseNativeMessage({ type: "NATIVE_KAKAO_SIGN_IN_CANCELLED" }), {
+      type: "NATIVE_KAKAO_SIGN_IN_CANCELLED",
+    });
+  });
+
   void it("accepts a native push permission result", () => {
     assert.deepEqual(
       parseNativeMessage({

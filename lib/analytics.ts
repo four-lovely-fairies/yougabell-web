@@ -17,6 +17,7 @@ export type OnboardingEvent =
   | { type: "onboarding_step_view"; step: OnboardingStep }
   | { type: "onboarding_google_sign_in_click" }
   | { type: "onboarding_apple_sign_in_click" }
+  | { type: "onboarding_kakao_sign_in_click" }
   | {
       type: "onboarding_step_complete";
       step: OnboardingStep;
@@ -274,6 +275,11 @@ export function toAmplitudeEvent(event: AnalyticsEvent): AmplitudeEvent {
       return {
         name: "Onboarding Sign In Clicked",
         properties: { provider: "apple" },
+      };
+    case "onboarding_kakao_sign_in_click":
+      return {
+        name: "Onboarding Sign In Clicked",
+        properties: { provider: "kakao" },
       };
     case "onboarding_step_view":
       return {
